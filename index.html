@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseFlow — Akıllı Masraf Yönetimi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #080C10;
+            --surface: #0D1219;
+            --surface2: #121820;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-active: rgba(82, 183, 255, 0.35);
+            --accent: #52B7FF;
+            --accent2: #3EE8B5;
+            --accent3: #FF6B6B;
+            --text: #E8EDF5;
+            --text-muted: #5A6A7E;
+            --text-dim: #8A9BB0;
+            --success: #3EE8B5;
+            --warning: #FFB547;
+            --danger: #FF6B6B;
+            --gold: #F5C842;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Instrument Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* GRID OVERLAY */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(82, 183, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(82, 183, 255, 0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 48px;
+            background: rgba(8, 12, 16, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 36px;
+            align-items: center;
+        }
+
+        nav ul a {
+            font-family: 'Instrument Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-decoration: none;
+            letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+
+        nav ul a:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            background: var(--accent);
+            color: var(--bg) !important;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600 !important;
+            transition: opacity 0.2s !important;
+        }
+
+        .nav-cta:hover {
+            opacity: 0.85;
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+            overflow: hidden;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(82, 183, 255, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-glow2 {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 400px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(62, 232, 181, 0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(82, 183, 255, 0.08);
+            border: 1px solid rgba(82, 183, 255, 0.2);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 1px;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.6s ease both;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent2);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(42px, 7vw, 88px);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -3px;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.7s 0.1s ease both;
+        }
+
+        h1 .line1 {
+            display: block;
+            color: var(--text);
+        }
+
+        h1 .line2 {
+            display: block;
+            color: var(--accent);
+        }
+
+        h1 .line3 {
+            display: block;
+            color: var(--text-dim);
+            font-weight: 400;
+            font-size: 0.65em;
+            letter-spacing: -1px;
+            margin-top: 8px;
+        }
+
+        .hero-sub {
+            max-width: 560px;
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-dim);
+            margin-bottom: 48px;
+            animation: fadeInUp 0.7s 0.2s ease both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.7s 0.3s ease both;
+            margin-bottom: 80px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-family: 'Instrument Sans', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 32px rgba(82, 183, 255, 0.3);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-family: 'Instrument Sans', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border-active);
+            color: var(--text);
+            background: rgba(82, 183, 255, 0.05);
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            display: flex;
+            gap: 48px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.7s 0.4s ease both;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .stat-div {
+            width: 1px;
+            background: var(--border);
+            height: 40px;
+            align-self: center;
+        }
+
+        /* DEMO SECTION */
+        #demo {
+            position: relative;
+            z-index: 1;
+            padding: 80px 24px 120px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            font-size: 16px;
+            color: var(--text-dim);
+            max-width: 500px;
+            line-height: 1.7;
+            margin-bottom: 64px;
+        }
+
+        /* DEMO APP */
+        .demo-container {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            min-height: 700px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .panel-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 100px;
+            background: rgba(62, 232, 181, 0.1);
+            color: var(--accent2);
+            border: 1px solid rgba(62, 232, 181, 0.2);
+        }
+
+        /* UPLOAD PANEL */
+        .upload-area {
+            margin: 24px;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .upload-area:hover,
+        .upload-area.active {
+            border-color: var(--accent);
+            background: rgba(82, 183, 255, 0.04);
+        }
+
+        .upload-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(82, 183, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 22px;
+        }
+
+        .upload-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .upload-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .upload-input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* RECEIPT PREVIEW */
+        .receipt-preview {
+            margin: 0 24px 24px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: none;
+            position: relative;
+        }
+
+        .receipt-preview img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .receipt-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent 40%, rgba(8, 12, 16, 0.9));
+            display: flex;
+            align-items: flex-end;
+            padding: 12px;
+        }
+
+        .receipt-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* AI STATUS */
+        .ai-status {
+            margin: 0 24px 24px;
+            padding: 16px;
+            background: var(--surface2);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .ai-status-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ai-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(82, 183, 255, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ai-status-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .ai-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ai-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 6px 0;
+            transition: all 0.3s;
+        }
+
+        .ai-step.done {
+            color: var(--accent2);
+        }
+
+        .ai-step.active {
+            color: var(--text);
+        }
+
+        .ai-step-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            flex-shrink: 0;
+        }
+
+        .ai-step.done .ai-step-icon {
+            background: rgba(62, 232, 181, 0.15);
+            border-color: var(--accent2);
+            color: var(--accent2);
+        }
+
+        .ai-step.active .ai-step-icon {
+            background: rgba(82, 183, 255, 0.15);
+            border-color: var(--accent);
+            animation: pulse 1s infinite;
+        }
+
+        /* SAMPLE RECEIPTS */
+        .samples-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 0 24px 12px;
+            display: block;
+            letter-spacing: 0.5px;
+        }
+
+        .samples {
+            display: flex;
+            gap: 10px;
+            padding: 0 24px 24px;
+            overflow-x: auto;
+        }
+
+        .sample-chip {
+            flex-shrink: 0;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sample-chip:hover {
+            border-color: var(--border-active);
+            background: rgba(82, 183, 255, 0.06);
+            color: var(--accent);
+        }
+
+        /* RIGHT PANEL — FORM */
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-grid {
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-filled {
+            background: rgba(62, 232, 181, 0.1);
+            color: var(--accent2);
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid rgba(62, 232, 181, 0.2);
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: 'Instrument Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .field textarea {
+            resize: none;
+            height: 72px;
+            line-height: 1.5;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--border-active);
+            background: rgba(82, 183, 255, 0.03);
+        }
+
+        .field input.ai-value {
+            border-color: rgba(62, 232, 181, 0.3);
+            background: rgba(62, 232, 181, 0.03);
+            color: var(--accent2);
+            font-weight: 500;
+        }
+
+        .field select option {
+            background: #1a2230;
+        }
+
+        /* CONFIDENCE BADGE */
+        .confidence-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .confidence-bar {
+            flex: 1;
+            height: 3px;
+            background: var(--surface2);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--accent2);
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .confidence-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            min-width: 30px;
+            text-align: right;
+        }
+
+        /* FORM FOOTER */
+        .form-footer {
+            padding: 20px 28px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .erp-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .erp-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent2);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: 'Instrument Sans', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border) !important;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--border-active) !important;
+            color: var(--text);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--accent), #3AA8FF);
+            color: var(--bg);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(82, 183, 255, 0.35);
+        }
+
+        /* SUCCESS STATE */
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 12, 16, 0.9);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(8px);
+        }
+
+        .success-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .success-card {
+            background: var(--surface);
+            border: 1px solid rgba(62, 232, 181, 0.3);
+            border-radius: 20px;
+            padding: 48px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            background: rgba(62, 232, 181, 0.12);
+            border: 2px solid rgba(62, 232, 181, 0.3);
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .success-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--accent2);
+            margin-bottom: 12px;
+        }
+
+        .success-sub {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+
+        .success-ref {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            background: var(--surface2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: var(--accent);
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        /* FEATURES SECTION */
+        #features {
+            position: relative;
+            z-index: 1;
+            padding: 80px 24px 120px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 64px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px 28px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-3px);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+        }
+
+        /* ARCHITECTURE */
+        #architecture {
+            position: relative;
+            z-index: 1;
+            padding: 80px 24px 120px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .arch-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            margin-top: 64px;
+        }
+
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .arch-node {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            text-align: center;
+            min-width: 140px;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .arch-node:hover {
+            border-color: var(--border-active);
+            background: rgba(82, 183, 255, 0.05);
+        }
+
+        .arch-node-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .arch-node-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .arch-node-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .arch-arrow {
+            color: var(--accent);
+            font-size: 22px;
+            opacity: 0.5;
+            padding: 0 8px;
+        }
+
+        /* INTEGRATIONS */
+        .integration-tags {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            justify-content: center;
+        }
+
+        .int-tag {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .int-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        /* FOOTER */
+        footer {
+            position: relative;
+            z-index: 1;
+            padding: 48px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .footer-brand {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(24px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, transparent 30%, rgba(82, 183, 255, 0.15) 50%, transparent 70%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* MOBILE */
+        @media (max-width: 900px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            nav ul {
+                display: none;
+            }
+
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .arch-flow {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: 1;
+            }
+        }
+
+        /* NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: var(--surface);
+            border: 1px solid rgba(62, 232, 181, 0.3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 13px;
+            color: var(--accent2);
+            z-index: 300;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 320px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">💳</div>
+            Expense<span>Flow</span>
+        </div>
+        <ul>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#features">Özellikler</a></li>
+            <li><a href="#architecture">Mimari</a></li>
+            <li><a href="#demo" class="nav-cta">Demo Dene →</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-glow2"></div>
+
+        <div class="badge">
+            <span class="badge-dot"></span>
+            AI-POWERED · ERP INTEGRATED · DEMO v1.0
+        </div>
+
+        <h1>
+            <span class="line1">Masraf Yönetimi</span>
+            <span class="line2">Yeniden Tasarlandı</span>
+            <span class="line3">Fotoğraf çek · AI analiz etsin · ERP'ye gönder</span>
+        </h1>
+
+        <p class="hero-sub">
+            Fiş veya fatura fotoğrafını yükle. Local LLM saniyeler içinde analiz etsin,
+            alanları otomatik doldursun, SAP/Oracle'a entegre etsin.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#demo" class="btn-primary">🎯 Canlı Demo Dene</a>
+            <a href="https://github.com" class="btn-ghost" target="_blank">⭐ GitHub'da Görüntüle</a>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat">
+                <span class="stat-num">2.4s</span>
+                <span class="stat-label">Ortalama AI Analiz Süresi</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat">
+                <span class="stat-num">%97</span>
+                <span class="stat-label">OCR Doğruluk Oranı</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat">
+                <span class="stat-num">15+</span>
+                <span class="stat-label">ERP Entegrasyonu</span>
+            </div>
+            <div class="stat-div"></div>
+            <div class="stat">
+                <span class="stat-num">40+</span>
+                <span class="stat-label">Para Birimi Desteği</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO SECTION -->
+    <section id="demo">
+        <div class="section-label">// CANLI DEMO</div>
+        <h2 class="section-title">Dene, Nasıl Çalıştığını Gör</h2>
+        <p class="section-sub">Örnek bir fiş seç veya kendi faturanı yükle. AI anında analiz edecek.</p>
+
+        <div class="demo-container">
+            <!-- LEFT: UPLOAD -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">📎 Fiş / Fatura Yükle</span>
+                    <span class="panel-badge">LLM HAZIR</span>
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" class="upload-input" id="fileInput" accept="image/*">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-title">Fotoğraf Çek veya Yükle</div>
+                    <div class="upload-sub">PNG, JPG, HEIC · Max 10MB</div>
+                </div>
+
+                <div class="receipt-preview" id="receiptPreview">
+                    <img id="previewImg" src="" alt="Fiş">
+                    <div class="receipt-overlay">
+                        <span class="receipt-name" id="previewName">fiş.jpg</span>
+                    </div>
+                </div>
+
+                <div class="ai-status" id="aiStatus">
+                    <div class="ai-status-header">
+                        <div class="ai-spinner"></div>
+                        <span class="ai-status-title">AI Analiz Ediyor...</span>
+                    </div>
+                    <div class="ai-steps" id="aiSteps">
+                        <div class="ai-step" id="step1">
+                            <div class="ai-step-icon">○</div>
+                            <span>Görüntü ön işleme</span>
+                        </div>
+                        <div class="ai-step" id="step2">
+                            <div class="ai-step-icon">○</div>
+                            <span>OCR & metin çıkarma</span>
+                        </div>
+                        <div class="ai-step" id="step3">
+                            <div class="ai-step-icon">○</div>
+                            <span>Alan sınıflandırma (LLM)</span>
+                        </div>
+                        <div class="ai-step" id="step4">
+                            <div class="ai-step-icon">○</div>
+                            <span>Para birimi & tutar hesaplama</span>
+                        </div>
+                        <div class="ai-step" id="step5">
+                            <div class="ai-step-icon">○</div>
+                            <span>ERP mapping & validasyon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <span class="samples-label">ÖRNEK FİŞLER — Hızlı Test</span>
+                <div class="samples">
+                    <div class="sample-chip" onclick="loadSample('restaurant')">🍽️ Restoran</div>
+                    <div class="sample-chip" onclick="loadSample('hotel')">🏨 Otel</div>
+                    <div class="sample-chip" onclick="loadSample('taxi')">🚕 Ulaşım</div>
+                    <div class="sample-chip" onclick="loadSample('fuel')">⛽ Yakıt</div>
+                    <div class="sample-chip" onclick="loadSample('tech')">💻 Teknoloji</div>
+                </div>
+            </div>
+
+            <!-- RIGHT: FORM -->
+            <div class="panel form-panel">
+                <div class="panel-header">
+                    <span class="panel-title">📋 Masraf Formu</span>
+                    <span id="aiFilledBadge" style="display:none;" class="panel-badge"
+                        style="background:rgba(62,232,181,0.1);color:var(--accent2);">AI DOLDURDU</span>
+                </div>
+
+                <div class="form-grid" id="formGrid">
+                    <div class="field full"
+                        style="align-items:center; justify-content:center; grid-row: span 3; opacity: 0.4;">
+                        <div style="text-align:center; padding: 60px 20px;">
+                            <div style="font-size: 48px; margin-bottom: 16px;">🤖</div>
+                            <div
+                                style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px;">
+                                AI Bekleniyor</div>
+                            <div style="font-size: 13px; color: var(--text-muted);">Bir fiş yükle veya örnek
+                                seç,<br>form otomatik dolacak.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-footer" id="formFooter" style="display:none;">
+                    <div class="erp-status">
+                        <span class="erp-dot"></span>
+                        <span>SAP S/4HANA bağlı — hazır</span>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-sm btn-outline" onclick="resetForm()">Temizle</button>
+                        <button class="btn-sm btn-submit" onclick="submitExpense()">
+                            <span>ERP'ye Gönder</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+        <div class="section-label">// ÖZELLİKLER</div>
+        <h2 class="section-title">Her Adım Otomatik</h2>
+        <p class="section-sub">Manuel veri girişine son. AI, muhasebe kurallarınızı öğrenir.</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(82,183,255,0.1);">🧠</div>
+                <div class="feature-title">Local LLM Analizi</div>
+                <div class="feature-desc">Verileriniz sunucudan çıkmaz. Ollama veya LM Studio üzerinde çalışan modeller
+                    (Mistral, LLaMA, Qwen) belge analizi yapar.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(62,232,181,0.1);">📊</div>
+                <div class="feature-title">Akıllı OCR</div>
+                <div class="feature-desc">Bulanık, eğik veya düşük çözünürlüklü fişlerde bile %97+ doğruluk. Handwriting
+                    desteği dahil.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(255,107,107,0.1);">🔗</div>
+                <div class="feature-title">ERP Entegrasyonu</div>
+                <div class="feature-desc">SAP S/4HANA, Oracle Fusion, Microsoft Dynamics, Odoo ve 15+ ERP sistemine
+                    native API entegrasyonu.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(245,200,66,0.1);">💱</div>
+                <div class="feature-title">Çoklu Para Birimi</div>
+                <div class="feature-desc">40+ para birimi otomatik tanıma. Anlık kur hesaplama. KDV ayrıştırma. Vergiye
+                    uygun raporlama.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(82,183,255,0.1);">✅</div>
+                <div class="feature-title">Politika Kontrolü</div>
+                <div class="feature-desc">Şirket masraf politikalarınızı tanımlayın. AI, limitler ve kategoriler için
+                    otomatik uyumluluk kontrolü yapar.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(62,232,181,0.1);">📱</div>
+                <div class="feature-title">Mobil & Web</div>
+                <div class="feature-desc">iOS ve Android native uygulama. PWA desteği. Offline çalışma modu. Fotoğraf
+                    çekimi ve anlık senkronizasyon.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture">
+        <div class="section-label">// MİMARİ</div>
+        <h2 class="section-title">Nasıl Çalışır?</h2>
+        <p class="section-sub">Güvenli, ölçeklenebilir ve tamamen veri egemenliği sunan mimari.</p>
+
+        <div class="arch-diagram">
+            <div class="arch-flow">
+                <div class="arch-node">
+                    <div class="arch-node-icon">📱</div>
+                    <div class="arch-node-title">Mobil / Web</div>
+                    <div class="arch-node-sub">React Native · PWA</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="arch-node-icon">🔐</div>
+                    <div class="arch-node-title">API Gateway</div>
+                    <div class="arch-node-sub">FastAPI · Auth JWT</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="arch-node-icon">🤖</div>
+                    <div class="arch-node-title">Local LLM</div>
+                    <div class="arch-node-sub">Ollama · Mistral 7B</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="arch-node-icon">⚙️</div>
+                    <div class="arch-node-title">İş Mantığı</div>
+                    <div class="arch-node-sub">Python · Validasyon</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="arch-node-icon">🏢</div>
+                    <div class="arch-node-title">ERP Sistemi</div>
+                    <div class="arch-node-sub">SAP · Oracle · MS</div>
+                </div>
+            </div>
+
+            <div class="integration-tags">
+                <div class="int-tag"><span class="int-dot" style="background:#3EE8B5"></span>SAP S/4HANA</div>
+                <div class="int-tag"><span class="int-dot" style="background:#52B7FF"></span>Oracle Fusion</div>
+                <div class="int-tag"><span class="int-dot" style="background:#FFB547"></span>MS Dynamics 365</div>
+                <div class="int-tag"><span class="int-dot" style="background:#FF6B6B"></span>Odoo ERP</div>
+                <div class="int-tag"><span class="int-dot" style="background:#A78BFA"></span>Quickbooks</div>
+                <div class="int-tag"><span class="int-dot" style="background:#3EE8B5"></span>Xero</div>
+                <div class="int-tag"><span class="int-dot" style="background:#52B7FF"></span>NetSuite</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-brand">Expense<span style="color:var(--accent)">Flow</span></div>
+        <p>Demo — Geliştirme sürecinde · Tüm veriler simüle edilmektedir</p>
+        <p style="margin-top:8px;">Built with ❤️ for modern finance teams</p>
+    </footer>
+
+    <!-- SUCCESS OVERLAY -->
+    <div class="success-overlay" id="successOverlay" onclick="closeSuccess()">
+        <div class="success-card" onclick="event.stopPropagation()">
+            <div class="success-icon">✅</div>
+            <div class="success-title">Gönderildi!</div>
+            <div class="success-sub">Masraf kaydı başarıyla SAP S/4HANA sistemine iletildi. Onay akışı başlatıldı.</div>
+            <div class="success-ref" id="successRef">REF: EXP-2025-00847</div>
+            <button class="btn-primary" onclick="closeSuccess()" style="width:100%; justify-content:center;">Yeni Masraf
+                Ekle</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <span>✨</span>
+        <span id="toastMsg">AI analiz tamamlandı</span>
+    </div>
+
+    <script>
+        const SAMPLES = {
+            restaurant: {
+                vendor: 'Nusr-Et Steakhouse İstanbul',
+                date: '2025-01-24',
+                amount: '2.840,00',
+                currency: 'TRY',
+                category: 'Yemek & Ağırlama',
+                costCenter: 'CC-5500 Satış & Pazarlama',
+                project: 'PRJ-2025-Q1-Istanbul',
+                vat: '5',
+                description: 'Müşteri yemeği — Acme Corp. toplantısı sonrası',
+                confidence: { vendor: 98, amount: 99, date: 97, category: 94 }
+            },
+            hotel: {
+                vendor: 'Hilton İstanbul Bosphorus',
+                date: '2025-01-22',
+                amount: '4.200,00',
+                currency: 'TRY',
+                category: 'Konaklama',
+                costCenter: 'CC-2100 İnsan Kaynakları',
+                project: 'PRJ-2025-Training',
+                vat: '18',
+                description: '2 gecelik konaklama — Eğitim programı',
+                confidence: { vendor: 96, amount: 99, date: 98, category: 99 }
+            },
+            taxi: {
+                vendor: 'İTT Taksi / Uber Turkey',
+                date: '2025-01-25',
+                amount: '245,50',
+                currency: 'TRY',
+                category: 'Ulaşım',
+                costCenter: 'CC-3300 Operasyonlar',
+                project: 'PRJ-2025-Ops',
+                vat: '18',
+                description: 'Havalimanı — Ofis transferi',
+                confidence: { vendor: 91, amount: 99, date: 97, category: 99 }
+            },
+            fuel: {
+                vendor: 'Shell Türkiye A.Ş.',
+                date: '2025-01-23',
+                amount: '1.850,00',
+                currency: 'TRY',
+                category: 'Araç & Yakıt',
+                costCenter: 'CC-4400 Saha Satış',
+                project: 'PRJ-2025-Field',
+                vat: '18',
+                description: 'Araç yakıtı — Saha ziyareti Ankara',
+                confidence: { vendor: 99, amount: 99, date: 99, category: 99 }
+            },
+            tech: {
+                vendor: 'Amazon Web Services, Inc.',
+                date: '2025-01-31',
+                amount: '1.247.83',
+                currency: 'USD',
+                category: 'Yazılım & Teknoloji',
+                costCenter: 'CC-1100 IT & Altyapı',
+                project: 'PRJ-2025-Cloud',
+                vat: '0',
+                description: 'AWS aylık bulut hizmetleri faturası',
+                confidence: { vendor: 99, amount: 99, date: 99, category: 97 }
+            }
+        };
+
+        const ICONS = {
+            restaurant: '🍽️', hotel: '🏨', taxi: '🚕', fuel: '⛽', tech: '💻'
+        };
+
+        let currentSample = null;
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function loadSample(type) {
+            currentSample = type;
+            const data = SAMPLES[type];
+            const icon = ICONS[type];
+
+            // Show fake preview
+            document.getElementById('receiptPreview').style.display = 'block';
+            document.getElementById('previewImg').src = `https://picsum.photos/seed/${type}receipt/400/200`;
+            document.getElementById('previewName').textContent = `${type}_receipt.jpg`;
+            document.getElementById('uploadArea').style.display = 'none';
+
+            // Show AI status
+            const aiStatus = document.getElementById('aiStatus');
+            aiStatus.style.display = 'block';
+
+            // Reset steps
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            steps.forEach(s => {
+                const el = document.getElementById(s);
+                el.className = 'ai-step';
+                el.querySelector('.ai-step-icon').textContent = '○';
+            });
+
+            // Show placeholder form
+            document.getElementById('formGrid').innerHTML = `
+    <div class="field full" style="align-items:center; justify-content:center; grid-row: span 3;">
+      <div style="text-align:center; padding: 60px 20px; opacity:0.5;">
+        <div style="font-size: 42px; margin-bottom: 12px;" class="ai-spinner" style="width:42px;height:42px;margin:0 auto 12px;"></div>
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin-bottom:8px;">Analiz Ediliyor...</div>
+      </div>
+    </div>
+  `;
+
+            // Animate steps
+            let delay = 0;
+            const stepLabels = [
+                'Görüntü ön işleme',
+                'OCR & metin çıkarma',
+                'Alan sınıflandırma (LLM)',
+                'Para birimi & tutar hesaplama',
+                'ERP mapping & validasyon'
+            ];
+
+            steps.forEach((s, i) => {
+                const el = document.getElementById(s);
+
+                setTimeout(() => {
+                    el.className = 'ai-step active';
+                    el.querySelector('.ai-step-icon').textContent = '●';
+                }, delay);
+
+                delay += 500 + Math.random() * 300;
+
+                const doneDelay = delay;
+                setTimeout(() => {
+                    el.className = 'ai-step done';
+                    el.querySelector('.ai-step-icon').textContent = '✓';
+
+                    if (i === steps.length - 1) {
+                        setTimeout(() => fillForm(data, icon), 400);
+                    }
+                }, doneDelay);
+
+                delay += 100;
+            });
+        }
+
+        function fillForm(data, icon) {
+            document.getElementById('aiStatus').style.display = 'none';
+            document.getElementById('aiFilledBadge').style.display = 'flex';
+            document.getElementById('formFooter').style.display = 'flex';
+
+            document.getElementById('formGrid').innerHTML = `
+    <div class="field full">
+      <label>TEDARİKÇİ / SATICI <span class="ai-filled">AI</span></label>
+      <input type="text" class="ai-value" id="f-vendor" value="${data.vendor}">
+      <div class="confidence-row">
+        <div class="confidence-bar"><div class="confidence-fill" style="width:0%" data-w="${data.confidence.vendor}%"></div></div>
+        <span class="confidence-text">${data.confidence.vendor}%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>TUTAR <span class="ai-filled">AI</span></label>
+      <input type="text" class="ai-value" id="f-amount" value="${data.amount}">
+      <div class="confidence-row">
+        <div class="confidence-bar"><div class="confidence-fill" style="width:0%" data-w="${data.confidence.amount}%"></div></div>
+        <span class="confidence-text">${data.confidence.amount}%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>PARA BİRİMİ <span class="ai-filled">AI</span></label>
+      <select id="f-currency">
+        <option ${data.currency === 'TRY' ? 'selected' : ''}>TRY — Türk Lirası</option>
+        <option ${data.currency === 'USD' ? 'selected' : ''}>USD — Dolar</option>
+        <option ${data.currency === 'EUR' ? 'selected' : ''}>EUR — Euro</option>
+        <option ${data.currency === 'GBP' ? 'selected' : ''}>GBP — Sterlin</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>TARİH <span class="ai-filled">AI</span></label>
+      <input type="date" class="ai-value" id="f-date" value="${data.date}">
+      <div class="confidence-row">
+        <div class="confidence-bar"><div class="confidence-fill" style="width:0%" data-w="${data.confidence.date}%"></div></div>
+        <span class="confidence-text">${data.confidence.date}%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>KDV % <span class="ai-filled">AI</span></label>
+      <select id="f-vat">
+        <option ${data.vat === '0' ? 'selected' : ''}>0 — KDV Muaf</option>
+        <option ${data.vat === '5' ? 'selected' : ''}>5 — İndirimli KDV</option>
+        <option ${data.vat === '18' ? 'selected' : ''}>18 — Standart KDV</option>
+        <option ${data.vat === '20' ? 'selected' : ''}>20 — Özel KDV</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>KATEGORİ <span class="ai-filled">AI</span></label>
+      <select id="f-category">
+        <option ${data.category === 'Yemek & Ağırlama' ? 'selected' : ''}>Yemek & Ağırlama</option>
+        <option ${data.category === 'Konaklama' ? 'selected' : ''}>Konaklama</option>
+        <option ${data.category === 'Ulaşım' ? 'selected' : ''}>Ulaşım</option>
+        <option ${data.category === 'Araç & Yakıt' ? 'selected' : ''}>Araç & Yakıt</option>
+        <option ${data.category === 'Yazılım & Teknoloji' ? 'selected' : ''}>Yazılım & Teknoloji</option>
+        <option>Ofis Malzemeleri</option>
+        <option>Eğitim & Gelişim</option>
+        <option>Diğer</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>MALİYET MERKEZİ <span class="ai-filled">AI</span></label>
+      <select id="f-cc">
+        <option ${data.costCenter.includes('5500') ? 'selected' : ''}>CC-5500 Satış & Pazarlama</option>
+        <option ${data.costCenter.includes('2100') ? 'selected' : ''}>CC-2100 İnsan Kaynakları</option>
+        <option ${data.costCenter.includes('3300') ? 'selected' : ''}>CC-3300 Operasyonlar</option>
+        <option ${data.costCenter.includes('4400') ? 'selected' : ''}>CC-4400 Saha Satış</option>
+        <option ${data.costCenter.includes('1100') ? 'selected' : ''}>CC-1100 IT & Altyapı</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>PROJE KODU</label>
+      <input type="text" id="f-project" value="${data.project}" placeholder="PRJ-2025-...">
+    </div>
+
+    <div class="field full">
+      <label>AÇIKLAMA</label>
+      <textarea id="f-desc">${data.description}</textarea>
+    </div>
+  `;
+
+            // Animate confidence bars
+            setTimeout(() => {
+                document.querySelectorAll('.confidence-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.w;
+                });
+            }, 100);
+
+            showToast('✨ AI analiz tamamlandı — form otomatik dolduruldu');
+        }
+
+        // FILE UPLOAD
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('receiptPreview').style.display = 'block';
+                document.getElementById('previewImg').src = ev.target.result;
+                document.getElementById('previewName').textContent = file.name;
+                document.getElementById('uploadArea').style.display = 'none';
+                // Simulate with restaurant data
+                setTimeout(() => loadSample('restaurant'), 200);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.currentTarget.classList.add('active');
+        });
+
+        document.getElementById('uploadArea').addEventListener('dragleave', (e) => {
+            e.currentTarget.classList.remove('active');
+        });
+
+        document.getElementById('uploadArea').addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.currentTarget.classList.remove('active');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                document.getElementById('fileInput').files = e.dataTransfer.files;
+                document.getElementById('fileInput').dispatchEvent(new Event('change'));
+            }
+        });
+
+        function submitExpense() {
+            const ref = 'EXP-2025-' + String(Math.floor(Math.random() * 90000) + 10000);
+            document.getElementById('successRef').textContent = 'REF: ' + ref;
+            document.getElementById('successOverlay').classList.add('show');
+        }
+
+        function closeSuccess() {
+            document.getElementById('successOverlay').classList.remove('show');
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('receiptPreview').style.display = 'none';
+            document.getElementById('uploadArea').style.display = 'block';
+            document.getElementById('aiStatus').style.display = 'none';
+            document.getElementById('aiFilledBadge').style.display = 'none';
+            document.getElementById('formFooter').style.display = 'none';
+            document.getElementById('formGrid').innerHTML = `
+    <div class="field full" style="align-items:center; justify-content:center; grid-row: span 3; opacity: 0.4;">
+      <div style="text-align:center; padding: 60px 20px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🤖</div>
+        <div style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px;">AI Bekleniyor</div>
+        <div style="font-size: 13px; color: var(--text-muted);">Bir fiş yükle veya örnek seç,<br>form otomatik dolacak.</div>
+      </div>
+    </div>
+  `;
+            currentSample = null;
+        }
+    </script>
+</body>
+
+</html>
